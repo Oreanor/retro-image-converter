@@ -4,10 +4,10 @@ import { ExportPanel } from './components/ExportPanel'
 import { HelpModal } from './components/HelpModal'
 import { ImageDrop } from './components/ImageDrop'
 import { ModifierPanel } from './components/ModifierPanel'
-import { PreviewCanvas } from './components/PreviewCanvas'
+import { PreviewCanvas } from './components/preview/PreviewCanvas'
 import { MoonIcon, SunIcon } from './components/icons'
 import { getDevice } from './core/devices'
-import { imageToFloat } from './core/image'
+import { blankFloat, imageToFloat } from './core/image'
 import { runPipeline } from './core/pipeline'
 import { useStore } from './store'
 
@@ -16,6 +16,7 @@ export default function App() {
   const deviceId = useStore((s) => s.deviceId)
   const opts = useStore((s) => s.opts)
   const modifiers = useStore((s) => s.modifiers)
+  const edits = useStore((s) => s.edits)
   const lang = useStore((s) => s.lang)
   const toggleLang = useStore((s) => s.toggleLang)
   const theme = useStore((s) => s.theme)
@@ -30,15 +31,15 @@ export default function App() {
   const device = getDevice(deviceId)
 
   const base = useMemo(() => {
-    if (!source) return null
     const { width, height } = device.resolution(opts)
-    return imageToFloat(source, width, height)
+    // no image loaded yet: start from a blank canvas so you can draw from scratch
+    return source ? imageToFloat(source, width, height) : blankFloat(width, height)
   }, [source, device, opts])
 
   const conversion = useMemo(() => {
     if (!base) return null
-    return runPipeline(base, modifiers, device, opts)
-  }, [base, modifiers, device, opts])
+    return runPipeline(base, modifiers, device, opts, edits)
+  }, [base, modifiers, device, opts, edits])
 
   return (
     <div className="app">

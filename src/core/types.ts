@@ -104,8 +104,16 @@ export interface Device {
   fullscreen: Record<string, number>
   /** PAL full-screen variant; present only for platforms with a region difference */
   fullscreenPal?: Record<string, number>
+  /** fixed master palette as packed 0xRRGGBB ints, for the manual pixel-edit
+   *  picker; omitted for devices whose palette is too large to enumerate */
+  palette?: number[]
   /** internal working resolution given current options */
   resolution: (opts: Record<string, number>) => { width: number; height: number }
+  /** the colour-constraint cell (знакоместо): `w`×`h` pixels sharing a budget of
+   *  `colors` distinct colours. A manual edit adds the paint colour as a new slot
+   *  if the cell has room, otherwise recolours an existing slot across the block.
+   *  Omit for devices with no per-cell limit. */
+  cell?: (opts: Record<string, number>) => { w: number; h: number; colors: number }
   /** quantize a float RGB triple to the nearest displayable color (for dithering) */
   estimate: (r: number, g: number, b: number) => [number, number, number]
   /** quantize a processed float image into the device's constraints */

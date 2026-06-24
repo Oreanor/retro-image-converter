@@ -39,9 +39,14 @@ export function ImageDrop() {
         type="file"
         accept="image/*"
         hidden
+        // the programmatic .click() bubbles back to the dropzone's onClick and
+        // would re-open the dialog — stop it here
+        onClick={(e) => e.stopPropagation()}
         onChange={(e) => {
           const file = e.target.files?.[0]
           if (file) handleFile(file)
+          // reset so picking the same file again still fires onChange
+          e.target.value = ''
         }}
       />
       <span>{t('drop.hint')}</span>

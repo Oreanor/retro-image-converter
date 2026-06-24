@@ -375,11 +375,16 @@ export const nesDevice: Device = {
   options,
   defaults,
   exportFormats,
+  palette: NES_PALETTE,
   fullscreen: { widthCells: 32, heightCells: 28 }, // NTSC visible 256x224
   fullscreenPal: { widthCells: 32, heightCells: 30 }, // PAL 256x240
   resolution(opts) {
     const o = readOpts(opts)
     return { width: o.widthCells * 8, height: o.heightCells * 8 }
+  },
+  cell(opts) {
+    const px = regionPx(readOpts(opts))
+    return { w: px, h: px, colors: 4 } // backdrop + 3 sub-palette colours
   },
   estimate(r, g, b) {
     const rgb = NES_PALETTE[nearestMaster(floatToRgb(r, g, b))]

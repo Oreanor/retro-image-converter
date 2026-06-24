@@ -140,6 +140,10 @@ export const snesDevice: Device = {
     const o = readOpts(opts)
     return { width: o.widthCells * 8, height: o.heightCells * 8 }
   },
+  cell(opts) {
+    // colours per 8x8 tile depend on the chosen bit depth
+    return { w: 8, h: 8, colors: colorsForDepth(readOpts(opts).colorDepth) }
+  },
   estimate(r, g, b) {
     const c = snap555(floatToRgb(r, g, b))
     return [rOf(c) / 255, gOf(c) / 255, bOf(c) / 255]

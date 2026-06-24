@@ -19,11 +19,27 @@ function snapRGB222(c: number): number {
   return (q(rOf(c)) << 16) | (q(gOf(c)) << 8) | q(bOf(c))
 }
 
+/** Full RGB222 master palette (64 colours), for the manual pixel-edit picker. */
+const SMS_PALETTE: number[] = (() => {
+  const lv = [0, 85, 170, 255]
+  const pal: number[] = []
+  for (const r of lv) for (const g of lv) for (const b of lv) pal.push((r << 16) | (g << 8) | b)
+  return pal
+})()
+
 /** Snap to RGB333 (Mega Drive): 8 levels per channel. */
 function snapRGB333(c: number): number {
   const q = (v: number) => Math.round((Math.round((v / 255) * 7) / 7) * 255)
   return (q(rOf(c)) << 16) | (q(gOf(c)) << 8) | q(bOf(c))
 }
+
+/** Full RGB333 master palette (512 colours), for the manual pixel-edit picker. */
+const MD_PALETTE: number[] = (() => {
+  const lv = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => Math.round((i / 7) * 255))
+  const pal: number[] = []
+  for (const r of lv) for (const g of lv) for (const b of lv) pal.push((r << 16) | (g << 8) | b)
+  return pal
+})()
 
 // --- tile builder (dedup), parameterised by per-tile byte encoder ----------
 
@@ -146,6 +162,8 @@ interface SegaConfig {
   defaultH: number
   maxW: number
   maxH: number
+  /** small master palette for the pixel-edit picker; omit when too large (MD) */
+  palette?: number[]
   fullscreen: Record<string, number>
   fullscreenPal?: Record<string, number>
   encode: (pixel: (px: number, py: number) => number, tile: Uint8Array) => void
@@ -177,11 +195,15 @@ function makeSegaDevice(cfg: SegaConfig): Device {
     options,
     defaults,
     exportFormats,
+    palette: cfg.palette,
     fullscreen: cfg.fullscreen,
     fullscreenPal: cfg.fullscreenPal,
     resolution(opts) {
       const o = { ...defaults, ...opts }
       return { width: o.widthCells * 8, height: o.heightCells * 8 }
+    },
+    cell() {
+      return { w: 8, h: 8, colors: 16 } // 16-colour palette per 8x8 tile
     },
     estimate(r, g, b) {
       const c = cfg.snap(floatToRgb(r, g, b))
@@ -223,6 +245,7 @@ export const masterSystemDevice = makeSegaDevice({
   id: 'sms',
   name: 'Sega Master System',
   snap: snapRGB222,
+  palette: SMS_PALETTE,
   paletteCount: 2,
   maxPalettes: 2,
   defaultW: 32,
@@ -240,6 +263,7 @@ export const megaDriveDevice = makeSegaDevice({
   id: 'md',
   name: 'Sega Mega Drive / Genesis',
   snap: snapRGB333,
+  palette: MD_PALETTE,
   paletteCount: 4,
   maxPalettes: 4,
   defaultW: 40,

@@ -281,26 +281,215 @@ button:disabled {
 /* preview */
 .preview {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  width: 100%;
+  height: 100%;
 }
 .preview.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: var(--muted);
   font-size: 14px;
 }
-.result-canvas {
-  image-rendering: pixelated;
-  width: min(768px, 80vw);
-  height: auto;
+/* the image is clipped here and panned by dragging; toolbar floats above */
+.preview-scroll {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+/* wrap sizes/positions the canvas; don't let flex shrink it so zoom can grow
+   past the edges (clipped by .preview-scroll, revealed by panning) */
+.canvas-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  box-sizing: content-box;
   background: #000;
   border: 1px solid var(--border);
+}
+.result-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: none;
+}
+.result-canvas.editing {
+  cursor: crosshair;
+}
+.result-canvas.panning {
+  cursor: grab;
+}
+.result-canvas.panning:active {
+  cursor: grabbing;
+}
+
+/* selection marquee + floating-block chrome (visual only) */
+.sel-rect {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+.sel-handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: #fff;
+  border: 1px solid #000;
+  pointer-events: none;
+}
+
+/* floating overlay toolbar pinned to the top of the stage */
+.preview-toolbar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+.tb-sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--border);
+  margin: 2px 2px;
+}
+.zoom-slider {
+  width: 130px;
+}
+.zoom-label {
+  min-width: 2.6em;
 }
 .preview-meta {
   font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+.tool-btn:hover:not(:disabled) {
+  background: var(--border);
+}
+.tool-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.tool-btn.active {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.aa-btn {
+  width: auto;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tol-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tol-slider {
+  width: 80px;
+}
+.tol-label {
+  min-width: 1.8em;
+  text-align: right;
+}
+
+.palette-wrap {
+  position: relative;
+}
+.swatch-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px var(--bg);
+}
+.palette-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(16, 16px);
+  gap: 3px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.pal-cell {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.pal-cell.active {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* "no colour" swatch: a red diagonal slash over a light checker */
+.swatch-btn.none,
+.pal-cell.none {
+  background:
+    linear-gradient(to top left, transparent 43%, #e03131 43%, #e03131 57%, transparent 57%),
+    repeating-conic-gradient(#bbb 0% 25%, #fff 0% 50%) 0 / 8px 8px;
+}
+.fill-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 2px;
+}
+.stroke-select {
+  font-size: 12px;
+  padding: 3px 4px;
+}
+.color-input {
+  width: 100%;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
 }
 
 .fullscreen-btn {

@@ -388,10 +388,16 @@ export const zxSpectrumDevice: Device = {
   options,
   defaults,
   exportFormats,
+  // unique 15-color palette (drop the duplicate black at index 8)
+  palette: ZX_PALETTE.filter((_, i) => i !== 8),
   fullscreen: { widthCells: 32, heightCells: 24, cellSize: 0 },
   resolution(opts) {
     const o = readOpts(opts)
     return { width: o.widthCells * 8, height: o.heightCells * 8 }
+  },
+  cell(opts) {
+    const o = readOpts(opts)
+    return { w: 8, h: cellHeightFor(o.cellSize), colors: 2 } // ink + paper
   },
   estimate(r, g, b) {
     const idx = nearestPal(floatToRgb(r, g, b), 0, 16)

@@ -42,6 +42,11 @@ export function imageToFloat(
   return { width, height, data }
 }
 
+/** A blank (black) WxH float RGB buffer — a canvas to draw on from scratch. */
+export function blankFloat(width: number, height: number): FloatImage {
+  return { width, height, data: new Float32Array(width * height * 3) }
+}
+
 /** Deep copy a float image. */
 export function cloneFloat(img: FloatImage): FloatImage {
   return { width: img.width, height: img.height, data: img.data.slice() }
